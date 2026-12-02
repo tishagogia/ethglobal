@@ -40,6 +40,16 @@ Sign in with a **demo persona** (Asha Farms = contributor, Northwind Robotics = 
 
 The demo contributor owns a **simulated** device (labelled SIMULATED), so you can run the full capture workflow without hardware.
 
+## Running the backend tests
+
+The unit tests cover image quality checks and `.env` parsing. They need no network, wallet or hardware.
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
 ## 0G integration (Galileo testnet)
 
 With `WALLET_PRIVATE_KEY` (or the legacy `VERIFIER_PRIVATE_KEY`) in `.env`:
