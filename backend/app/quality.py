@@ -29,14 +29,14 @@ CATEGORIES = [
     "rfid-tagged", "industrial", "infrastructure", "logistics", "cold-chain", "recycling", "presence",
 ]
 KEYWORDS = {
-    "agriculture": ["leaf", "crop", "farm", "plant", "mango", "field"],
-    "crop-disease": ["fungal", "disease", "spot", "blight", "rust"],
+    "agriculture": ["leaf", "leaves", "crop", "farm", "plant", "mango", "field"],
+    "crop-disease": ["fungal", "disease", "spot", "spotted", "blight", "rust"],
     "pest-damage": ["pest", "insect", "chewed", "hole", "caterpillar"],
     "insurance": ["claim", "damage", "insur", "accident"],
     "vehicle-damage": ["dent", "scratch", "crack", "bumper", "glass", "car"],
     "autonomous-driving": ["road", "driving", "lane", "highway", "rural"],
     "night": ["night", "dark", "headlight"],
-    "weather": ["rain", "fog", "storm", "wet"],
+    "weather": ["rain", "fog", "foggy", "storm", "wet"],
     "retail": ["shelf", "store", "product", "retail", "aisle"],
     "warehouse": ["warehouse", "pallet", "rack", "stock"],
     "inventory": ["inventory", "stock", "sku", "item"],
@@ -45,6 +45,14 @@ KEYWORDS = {
     "ultrasonic": ["distance", "ultrasonic", "proximity"],
     "rfid-tagged": ["rfid", "tag"],
 }
+
+def _has_keyword(text: str, keyword: str) -> bool:
+    """Match words with common endings, not fragments: "ir" must not match "first"."""
+    if keyword == "insur":  # deliberate stem: insurance, insured, insurer
+        return re.search(r"\binsur", text) is not None
+    endings = "s?" if len(keyword) <= 3 else "(?:s|es|d|ed|ing|y|er|ers)?"
+    return re.search(rf"\b{re.escape(keyword)}{endings}\b", text) is not None
+
 
 _face = None
 _face_engine = "unavailable"
@@ -117,7 +125,7 @@ def image_stats(data: bytes) -> dict[str, Any]:
 
 def heuristic_match(description: str, categories: list[str]) -> tuple[float, list[str]]:
     text = description.lower()
-    suggested = [c for c, kws in KEYWORDS.items() if any(k in text for k in kws)]
+    suggested = [c for c, kws in KEYWORDS.items() if any(_has_keyword(text, k) for k in kws)]
     if not categories:
         return (0.5 if text else 0.2), suggested
     hits = sum(1 for c in categories if c in suggested)
