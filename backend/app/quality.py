@@ -175,6 +175,15 @@ def model_assess(data: bytes, description: str, categories: list[str]) -> dict[s
         return {"error": f"{type(e).__name__}: {str(e)[:160]}"}
 
 
+def _model_score(value: Any, fallback: float) -> float:
+    """A model's 0..1 score, or the fallback when the reply is not a usable number."""
+    try:
+        score = float(value)
+    except (TypeError, ValueError):
+        return fallback
+    return score if 0.0 <= score <= 1.0 else fallback
+
+
 def assess(data: bytes, description: str, categories: list[str], label: str, existing_phashes: list[str],
            use_model: bool = True) -> dict[str, Any]:
     reasons: list[str] = []
@@ -216,8 +225,9 @@ def assess(data: bytes, description: str, categories: list[str], label: str, exi
     engine = "deterministic+keyword-heuristic"
     model = model_assess(data, description, categories) if use_model else None
     if model and "error" not in model:
-        match = float(model.get("description_match", match))
-        suggested = [c for c in model.get("suggested_categories", []) if c in CATEGORIES] or suggested
+        match = _model_score(model.get("description_match"), match)
+        heuristic, raw = suggested, model.get("suggested_categories")
+        suggested = [c for c in raw if c in CATEGORIES] or heuristic if isinstance(raw, list) else heuristic
         if model.get("privacy_risk") == "high":
             privacy["risk"] = "high"
             reasons.append(f"privacy (model): {model.get('privacy_notes', 'flagged')}")
