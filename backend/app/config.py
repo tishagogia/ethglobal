@@ -14,15 +14,24 @@ DATA.mkdir(exist_ok=True)
 (DATA / "weights").mkdir(exist_ok=True)
 
 
+def _parse_env_line(line: str) -> tuple[str, str] | None:
+    """KEY=value, with optional `export` and matching quotes. None for blanks and comments."""
+    line = line.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        return None
+    key, value = (part.strip() for part in line.removeprefix("export ").split("=", 1))
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1]
+    return key, value
+
+
 def _load_env_file(p: Path) -> None:
     if not p.exists():
         return
     for line in p.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        k, v = line.split("=", 1)
-        os.environ.setdefault(k.strip(), v.strip())
+        pair = _parse_env_line(line)
+        if pair:
+            os.environ.setdefault(*pair)
 
 
 _load_env_file(REPO / ".env")
