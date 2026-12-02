@@ -120,7 +120,7 @@ def image_stats(data: bytes) -> dict[str, Any]:
     g = np.asarray(rgb.convert("L"), dtype=np.float32)
     lap = g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:]
     return {"width": img.width, "height": img.height, "format": img.format, "brightness": float(g.mean()),
-            "sharpness": float(lap.var()), "phash": dhash(rgb), "img": rgb}
+            "sharpness": float(lap.var()) if lap.size else 0.0, "phash": dhash(rgb), "img": rgb}
 
 
 def heuristic_match(description: str, categories: list[str]) -> tuple[float, list[str]]:
