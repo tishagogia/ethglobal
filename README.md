@@ -1,6 +1,7 @@
 # Veridata
 
 > Originally built by a team at a hackathon; this repo continues development.
+> Commit `710a4b3` ("uploads") imports that existing team code. Later commits are new work in this repo.
 
 **A decentralized, demand-driven marketplace for verifiable real-world AI training data.**
 
